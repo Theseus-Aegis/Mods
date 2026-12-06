@@ -15,6 +15,8 @@ PREP(replayableVehicles);
 
 // Extra
 PREP(ambientEffects);
+PREP(artillery);
+PREP(artilleryInfo);
 PREP(battlefieldMemorial);
 PREP(blacklistHeadless);
 PREP(bomber);

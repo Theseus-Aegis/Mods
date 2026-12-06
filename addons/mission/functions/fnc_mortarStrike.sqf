@@ -1,6 +1,7 @@
 #include "..\script_component.hpp"
 /*
  * Author: Mike, Jonpas
+ * Kept for backwards compatibility, deprecated in favour of fnc_artillery.
  * Orders mortars to fire on an area. Each round will be fired at a different point on a random marker provided.
  * If amount is 0 then it will choose randomly between 1-8.
  * Ammo types are: HE (0), Smoke (1), Illumination (2)
