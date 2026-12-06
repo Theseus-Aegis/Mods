@@ -7,9 +7,8 @@ on:
       - '.github/workflows/extensions.yml'
     branches:
       - '*'
-    tags:
-      - 'v*.*.*'
   workflow_dispatch:
+  workflow_call: # Release (release.yml)
 
 jobs:
   build:

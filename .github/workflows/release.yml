@@ -1,0 +1,52 @@
+name: Release
+
+# Pushing a version tag (e.g. v2.15.0, matching MAJOR.MINOR.PATCHLVL in
+# addons/main/script_version.hpp) builds the extensions, packs them into the mod with HEMTT and
+# creates a draft GitHub Release with the zip.
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+jobs:
+  extensions:
+    uses: ./.github/workflows/extensions.yml
+
+  release:
+    needs: extensions
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - name: Checkout the source code
+      uses: actions/checkout@v7
+    - name: Check the tag matches the version
+      run: |
+        version=$(sed -nE 's/^#define (MAJOR|MINOR|PATCHLVL) ([0-9]+).*/\2/p' addons/main/script_version.hpp | paste -sd.)
+        if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+          echo "::error::Tag $GITHUB_REF_NAME doesn't match script_version.hpp ($version)"
+          exit 1
+        fi
+        echo "VERSION=$version" >> "$GITHUB_ENV"
+    - name: Download the extensions
+      uses: actions/download-artifact@v7
+      with:
+        pattern: extensions-*
+        merge-multiple: true
+        path: . # Project root, included by .hemtt/project.toml
+    - name: Check the extensions
+      run: ls -l tac_apollo_client_x64.so tac_apollo_client_x64.dll tac_apollo_server_x64.so tac_apollo_server_x64.dll
+    - name: Setup HEMTT
+      uses: arma-actions/hemtt@v1
+    - name: Run HEMTT release
+      run: chmod +x hemtt/hemtt && hemtt/hemtt release
+    - name: Check the zip has the extensions
+      run: |
+        unzip -l releases/TheseusMods_${VERSION}.*.zip | grep -E 'tac_apollo_(client|server)_x64\.(so|dll)$' | tee found
+        [ "$(wc -l < found)" -eq 4 ]
+    - name: Create a draft release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: >
+        gh release create "$GITHUB_REF_NAME" releases/TheseusMods_${VERSION}.*.zip
+        --draft --title "Theseus Mods $VERSION" --notes "Write the changelog, then publish."

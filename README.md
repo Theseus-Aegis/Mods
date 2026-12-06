@@ -40,8 +40,8 @@ _Replace `hemtt` with `hemtt.exe` on Windows._
 
 - Open terminal (Linux) or command line (Windows)
 - Run `$ hemtt build` to create a development build _(Windows users can double-click `build.bat`)_
-- Run `$ hemtt release` to create a release build
-  - **Add extension builds from [CI](https://github.com/Theseus-Aegis/Mods/actions/workflows/extensions.yml)!**
+- Run `$ hemtt release` to create a release build (without extensions, unless their builds are in the project root)
+- Releases are made by CI ([Release](https://github.com/Theseus-Aegis/Mods/actions/workflows/release.yml)): update `addons/main/script_version.hpp`, then push a matching tag (e.g. `v2.15.0`). It builds the extensions, runs `hemtt release` with them and creates a draft GitHub Release with the zip; add the changelog and publish it.
 - Run `$ hemtt dev` to create a development build with file patching
   - `mklink /J <Arma 3>\x\tac <Mods>/.hemttout/dev` _(`/D` instead of `/J` for network paths)_
   - _`$ hemtt launch` is not supported. Use [ArmaQDL](https://github.com/jonpas/ArmaQDL)._
@@ -53,7 +53,7 @@ _Replace `hemtt` with `hemtt.exe` on Windows._
 - 64-bit only (`_x64`): Arma 3 no longer runs 32-bit, so there are no x86 builds
 - Linux: OpenSSL development files (`libssl-dev`, `pkg-config`) to build; OpenSSL 3 (`libssl3`) where the `.so` is loaded. Windows uses its own TLS (schannel)
 
-Extensions builds must be invoked manually or via CI:
+Extensions builds must be invoked manually or via CI ([Extensions](https://github.com/Theseus-Aegis/Mods/actions/workflows/extensions.yml)):
 - Run `$ cargo build [--release]` in `extensions` directory
 - Run `$ cargo test` in `extensions` directory
 
