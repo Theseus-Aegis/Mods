@@ -35,7 +35,7 @@ private _armoryAction = [
 
 _object setVariable [QGVAR(enabled), true];
 
-// Known as an Armory (bodybags within reach of one can be returned to their owner: tac_bodybag_fnc_isAtBase)
+// Known as an Armory (bodybags within reach of one can be returned to their owner: EFUNC(bodybag,isAtBase))
 if (isNil QGVAR(objects)) then {
     GVAR(objects) = [];
 };

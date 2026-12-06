@@ -98,7 +98,7 @@ if (_ownerUID != "") then {
     _bodybag setVariable [QGVAR(contents), _record]; // server only
     _bodybag setVariable [QGVAR(ownerUID), _ownerUID, true];
     _bodybag setVariable [QGVAR(ownerName), _unit getVariable [QGVAR(ownerName), ""], true];
-    _bodybag setVariable [QGVAR(deathKey), _unit getVariable ["tac_apollo_deathKey", ""], true];
+    _bodybag setVariable [QGVAR(deathKey), _unit getVariable [QEGVAR(apollo,deathKey), ""], true];
 };
 
 // Remove possible left-over ground weapon holder

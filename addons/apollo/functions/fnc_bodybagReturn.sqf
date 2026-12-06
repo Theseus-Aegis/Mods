@@ -2,7 +2,7 @@
 /*
  * Author: Jonpas
  * Sends a bodybag at base to the website, where its owner chooses what goes back into their locker
- * ("Return to owner"). What's in the bag is capped by what went into it (tac_bodybag_contents); the
+ * ("Return to owner"). What's in the bag is capped by what went into it (QEGVAR(bodybag,contents)); the
  * website caps it by the loadout at death. Deletes the bag once sent and tells the returner (and the
  * owner, if on the server) what can be claimed.
  *
@@ -21,13 +21,13 @@
 
 params ["_bodybag", "_returner"];
 
-if (isNull _bodybag || {_bodybag getVariable ["tac_bodybag_busy", false]}) exitWith {};
-_bodybag setVariable ["tac_bodybag_busy", true, true];
+if (isNull _bodybag || {_bodybag getVariable [QEGVAR(bodybag,busy), false]}) exitWith {};
+_bodybag setVariable [QEGVAR(bodybag,busy), true, true];
 
-private _ownerUID = _bodybag getVariable ["tac_bodybag_ownerUID", ""];
-private _ownerName = _bodybag getVariable ["tac_bodybag_ownerName", ""];
-private _deathKey = _bodybag getVariable ["tac_bodybag_deathKey", ""];
-private _record = _bodybag getVariable ["tac_bodybag_contents", createHashMap];
+private _ownerUID = _bodybag getVariable [QEGVAR(bodybag,ownerUID), ""];
+private _ownerName = _bodybag getVariable [QEGVAR(bodybag,ownerName), ""];
+private _deathKey = _bodybag getVariable [QEGVAR(bodybag,deathKey), ""];
+private _record = _bodybag getVariable [QEGVAR(bodybag,contents), createHashMap];
 
 // Count the bag, containers in it included
 private _counts = createHashMap;
@@ -69,7 +69,7 @@ private _text = switch (_result) do {
     case "already": {format [localize LSTRING(BodybagAlready), _name]};
     case "gone": {format [localize LSTRING(BodybagGone), _name]};
     case "error": {
-        _bodybag setVariable ["tac_bodybag_busy", false, true];
+        _bodybag setVariable [QEGVAR(bodybag,busy), false, true];
         localize ([LSTRING(BodybagFailed), LSTRING(BodybagRespawn)] select ((_parsed param [1, ""]) == "respawn"))
     };
 };
