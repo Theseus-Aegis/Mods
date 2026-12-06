@@ -6,7 +6,11 @@ on:
       - 'extensions/**'
       - '.github/workflows/extensions.yml'
     branches:
-      - '*'
+      - '**' # Any branch, also ones with / in the name
+  pull_request:
+    paths:
+      - 'extensions/**'
+      - '.github/workflows/extensions.yml'
   workflow_dispatch:
   workflow_call: # Release (release.yml)
 
