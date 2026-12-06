@@ -3,7 +3,7 @@
 if (!GVAR(enabled)) exitWith { TRACE_1("Apollo Disabled",GVAR(enabled)) };
 
 // Check Apollo Server presence
-private _serverReturn = "tac_apollo_server" callExtension ["version", []]; // ["1.0.0", 0, 0]
+private _serverReturn = "tac_apollo_server" callExtension ["version", []]; // [version, 0, 0]
 _serverReturn params ["_serverVersion"];
 if (_serverVersion != REQUIRED_APOLLOSERVER_VERSION) exitWith {
     ERROR_2("Failed to initialize - Wrong Apollo Server extension version (active: %1 - required: %2)!",_serverVersion,REQUIRED_APOLLOSERVER_VERSION);
