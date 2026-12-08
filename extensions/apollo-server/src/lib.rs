@@ -5,13 +5,17 @@
 //! website's admin, Chronos · Apollo › Game servers), `APOLLO_SERVER_LIVE=true` on the live server
 //! (every other server uses the development website), and `APOLLO_LIVE_URL` / `APOLLO_DEV_URL`
 //! only if the live / development website isn't the usual one; see backend::Config.
+//!
+//! Without a token every command but `version` and `getApi` is refused ("error") and nothing is
+//! sent: a mission run in Eden, single player or hosted by a player isn't a game server
+//! Minotaur knows.
 
 use std::fs::{create_dir_all, File};
 use std::path::Path;
 use std::sync::OnceLock;
 
 use arma_rs::{arma, Extension};
-use log::{info, LevelFilter};
+use log::{error, info, LevelFilter};
 use simplelog::{Config as LogConfig, WriteLogger};
 
 pub mod backend;
@@ -24,12 +28,18 @@ const LOG_PATH: &str = "./logs/tac_apollo_server.log";
 
 static HANDLER: OnceLock<Handler<Http>> = OnceLock::new();
 static LIVE: OnceLock<bool> = OnceLock::new();
+static TOKEN_SET: OnceLock<bool> = OnceLock::new();
 
 fn handler() -> &'static Handler<Http> {
     HANDLER.get_or_init(|| {
         let config = Config::load();
-        info!("Minotaur Apollo API at {}{}", config.url, if config.token.is_empty() { " (no token set!)" } else { "" });
+        if config.token.is_empty() {
+            error!("No token set (APOLLO_SERVER_TOKEN): every command is refused, nothing is sent to {}", config.url);
+        } else {
+            info!("Minotaur Apollo API at {}", config.url);
+        }
         let _ = LIVE.set(config.live);
+        let _ = TOKEN_SET.set(!config.token.is_empty());
         Handler::new(Http::new(config))
     })
 }
@@ -68,6 +78,16 @@ pub fn version() -> &'static str {
     env!("CARGO_PKG_VERSION")
 }
 
+/// The handler, only when a token is set (see the top).
+fn minotaur() -> Option<&'static Handler<Http>> {
+    let handler = handler();
+    TOKEN_SET.get().copied().unwrap_or(false).then_some(handler)
+}
+
+fn refused() -> String {
+    "error".into()
+}
+
 /// "live" or "dev": the website this server uses, which players' apollo-client then uses too.
 fn get_api() -> &'static str {
     handler();
@@ -75,7 +95,7 @@ fn get_api() -> &'static str {
 }
 
 fn reset_server(players: String, vehicles: String, server: String, map: String, mission: String) -> String {
-    handler().reset_server(players, vehicles, server, map, mission)
+    minotaur().map_or_else(refused, |h| h.reset_server(players, vehicles, server, map, mission))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -83,62 +103,62 @@ fn store_infantry(
     kind: String, id: String, name: String, position: String, direction: String, loadout: String, weapon: String,
     variables: String,
 ) -> String {
-    handler().store_infantry(kind, id, name, position, direction, loadout, weapon, variables)
+    minotaur().map_or_else(refused, |h| h.store_infantry(kind, id, name, position, direction, loadout, weapon, variables))
 }
 
 fn infantry_loaded(id: String) -> String {
-    handler().infantry_loaded(id)
+    minotaur().map_or_else(refused, |h| h.infantry_loaded(id))
 }
 
 fn player_died(id: String, death_key: String, loadout: String, variables: String) -> String {
-    handler().player_died(id, death_key, loadout, variables)
+    minotaur().map_or_else(refused, |h| h.player_died(id, death_key, loadout, variables))
 }
 
 fn bodybag_return(id: String, death_key: String, contents: String) -> String {
-    handler().bodybag_return(id, death_key, contents)
+    minotaur().map_or_else(refused, |h| h.bodybag_return(id, death_key, contents))
 }
 
 fn locker_action(
     action: String, id: String, item: String, box_class: String, quantity: String, keep_magazines: String,
     partial: String,
 ) -> String {
-    handler().locker_action(action, id, item, box_class, quantity, keep_magazines, partial)
+    minotaur().map_or_else(refused, |h| h.locker_action(action, id, item, box_class, quantity, keep_magazines, partial))
 }
 
 fn locker_take_kit(kit: String, id: String) -> String {
-    handler().locker_take_kit(kit, id)
+    minotaur().map_or_else(refused, |h| h.locker_take_kit(kit, id))
 }
 
 fn retrieve_locker_queue(id: String) -> String {
-    handler().retrieve_locker_queue(id)
+    minotaur().map_or_else(refused, |h| h.retrieve_locker_queue(id))
 }
 
 fn generate_unique_id() -> String {
-    handler::generate_unique_id()
+    minotaur().map_or_else(refused, |_| handler::generate_unique_id())
 }
 
 fn retrieve_all_vehicles() -> String {
-    handler().retrieve_all_vehicles()
+    minotaur().map_or_else(refused, |h| h.retrieve_all_vehicles())
 }
 
 fn get_vehicle_list() -> String {
-    handler().get_vehicle_list()
+    minotaur().map_or_else(refused, |h| h.get_vehicle_list())
 }
 
 fn is_vehicles_all_loaded() -> String {
-    handler().is_vehicles_all_loaded()
+    minotaur().map_or_else(refused, |h| h.is_vehicles_all_loaded())
 }
 
 fn get_vehicle(id: String) -> String {
-    handler().get_vehicle(id)
+    minotaur().map_or_else(refused, |h| h.get_vehicle(id))
 }
 
 fn store_vehicle(id: String, data: String) -> String {
-    handler().store_vehicle(id, data)
+    minotaur().map_or_else(refused, |h| h.store_vehicle(id, data))
 }
 
 fn remove_vehicle(id: String) -> String {
-    handler().remove_vehicle(id)
+    minotaur().map_or_else(refused, |h| h.remove_vehicle(id))
 }
 
 #[cfg(test)]
@@ -152,13 +172,20 @@ mod tests {
         assert_eq!(version, env!("CARGO_PKG_VERSION"));
         let (api, _) = extension.call("getApi", None);
         assert_eq!(api, if std::env::var("APOLLO_SERVER_LIVE").is_ok_and(|v| v == "true") { "live" } else { "dev" });
+        let token_set = std::env::var("APOLLO_SERVER_TOKEN").is_ok_and(|v| !v.trim().is_empty());
         let (id, code) = extension.call("generateUniqueID", None);
-        assert_eq!((id.len(), code), (13, 0));
-        // Unknown player: no request is made, so this works without Minotaur.
+        assert_eq!((id.len(), code), (if token_set { 13 } else { 5 }, 0)); // "error" without a token
+        // Unknown player: no request is made, so this works without Minotaur; without a token
+        // it's refused before that.
         let args = ["\"save\"", "\"765\"", "\"Jon\"", "\"[1,2,3]\"", "\"90\"", "\"[]\"", "\"\"", "\"[]\""];
         let (reply, code) = extension.call("storeInfantry", Some(args.iter().map(|a| a.to_string()).collect()));
-        assert_eq!((reply.as_str(), code), ("terminated", 0));
+        assert_eq!((reply.as_str(), code), (if token_set { "terminated" } else { "error" }, 0));
         let (reply, _) = extension.call("retrieveLockerQueue", Some(vec!["\"765\"".into()]));
         assert_eq!(reply, "error");
+        if !token_set {
+            let args = ["\"true\"", "\"true\"", "\"Server\"", "\"VR\"", "\"test\""];
+            let (reply, _) = extension.call("resetServer", Some(args.iter().map(|a| a.to_string()).collect()));
+            assert_eq!(reply, "error");
+        }
     }
 }

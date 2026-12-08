@@ -76,6 +76,14 @@ impl Http {
         Self { client, config }
     }
 
+    /// Never sent without a token (lib.rs refuses the commands before this; here too, to be sure).
+    fn check_token(&self, path: &str) -> Result<(), String> {
+        if self.config.token.is_empty() {
+            return Err(format!("no token set, {path} not sent"));
+        }
+        Ok(())
+    }
+
     fn url(&self, path: &str) -> String {
         format!("{}{}", self.config.url, path)
     }
@@ -94,10 +102,12 @@ impl Http {
 
 impl Backend for Http {
     fn get(&self, path: &str) -> Result<String, String> {
+        self.check_token(path)?;
         Self::finish(self.client.get(self.url(path)).bearer_auth(&self.config.token).send())
     }
 
     fn post(&self, path: &str, body: &Value) -> Result<String, String> {
+        self.check_token(path)?;
         Self::finish(self.client.post(self.url(path)).bearer_auth(&self.config.token).json(body).send())
     }
 }
@@ -128,6 +138,14 @@ mod tests {
         assert_eq!(config(&[("APOLLO_SERVER_LIVE", "1")]).url, format!("{LIVE_WEBSITE}{API_PATH}"));
         assert_eq!(config(&[("APOLLO_SERVER_LIVE", "0")]).url, format!("{DEV_WEBSITE}{API_PATH}"));
         assert_eq!(config(&[("APOLLO_SERVER_LIVE", "")]).url, format!("{DEV_WEBSITE}{API_PATH}"));
+    }
+
+    #[test]
+    fn nothing_sent_without_a_token() {
+        // Unreachable address: had it been sent, the error would be a connection error.
+        let http = Http::new(config(&[("APOLLO_DEV_URL", "http://127.0.0.1:9")]));
+        assert_eq!(http.post("/reset", &Value::Null), Err("no token set, /reset not sent".into()));
+        assert_eq!(http.get("/vehicles"), Err("no token set, /vehicles not sent".into()));
     }
 
     #[test]
