@@ -21,10 +21,10 @@
 params ["_groups", ["_radius", 50], ["_spacing", 1]];
 
 // Handle locality in the simplest way.
-[_groups] call MFUNC(blacklistHeadless);
+[_groups] call FUNC(blacklistHeadless);
 
 // Disable AI
-[_groups, "PATH"] call MFUNC(disableAI);
+[_groups, "PATH"] call FUNC(disableAI);
 
 // Don't overwrite if someone calls this multiple times.
 if (isNil QGVAR(usedGarrisonPositions)) then {
