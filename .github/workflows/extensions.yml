@@ -2,11 +2,11 @@ name: Extensions
 
 on:
   push:
+    branches:
+      - master
     paths:
       - 'extensions/**'
       - '.github/workflows/extensions.yml'
-    branches:
-      - '**' # Any branch, also ones with / in the name
   pull_request:
     paths:
       - 'extensions/**'
