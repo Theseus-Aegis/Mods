@@ -26,7 +26,9 @@ TRACE_1("Loading Client",_player);
 // Don't load when UID is "_SP_PLAYER_" (singleplayer/editor)
 if (getPlayerUID _player == "_SP_PLAYER_") exitWith {false};
 
-private _result = ["loadPlayer", [getPlayerUID _player, GVAR(liveApi)]] call FUNC(callExt);
+// Name the server (its serverName as character codes, safe in the URL's path): Minotaur keeps each server's
+// positions and loadouts apart (or shared), so it loads this server's
+private _result = ["loadPlayer", [format ["%1/at/%2", getPlayerUID _player, (toArray serverName) joinString "."], GVAR(liveApi)]] call FUNC(callExt);
 
 if (!isNil "_result") then {
     _result params [["_dir", -1], ["_posASL", []], ["_loadout", []], ["_selectedWeapon", ""], ["_variables", []]];
