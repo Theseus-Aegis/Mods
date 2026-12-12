@@ -34,6 +34,7 @@ PREP(downloadIntel);
 PREP(earthquake);
 PREP(enableAI);
 PREP(forceShooting);
+PREP(garrison);
 PREP(groundFog);
 PREP(hunt);
 PREP(huntMove);
