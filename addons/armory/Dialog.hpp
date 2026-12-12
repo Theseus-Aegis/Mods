@@ -282,9 +282,11 @@ class GVAR(Display) {
         class Title: GVAR(RscText) {
             idc = TITLE;
             sizeEx = QUOTE(TITLE_TEXT_SIZE);
-            x = QUOTE(GRID_X(1));
+            // A quarter column left of the buttons, as the text starts that far in from its control
+            // (the buttons' labels as far in from their frames): its letters line up with the frames
+            x = QUOTE(GRID_X(0.75));
             y = QUOTE(GRID_Y(1));
-            w = QUOTE(GRID_W(13));
+            w = QUOTE(GRID_W(13.25));
             h = QUOTE(GRID_H(3));
         };
 
