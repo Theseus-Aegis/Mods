@@ -44,7 +44,9 @@ TRACE_2("Singleton Save",_type,_serverReply);
 if (_type == "validate" && {_serverReply == "success"}) exitWith {
     // No simulation toggling due to possible lag breaking correct position and direction setting
     ["infantryLoaded", _uid] call FUNC(callServerExt);
-    INFO_4("Player '%1' (%2) validated successfully (Position: %3 - Loadout: %4)",_name,_uid,_playerPos,_loadout);
+    // Only the loadout's start (the primary weapon), not all of it
+    private _loadoutStart = (str _loadout) select [0, 150];
+    INFO_4("Player '%1' (%2) validated successfully (Position: %3 - Loadout: %4...)",_name,_uid,_playerPos,_loadoutStart);
 };
 
 if (_serverReply == "terminated") then {

@@ -17,6 +17,7 @@ pub const DEV_WEBSITE: &str = "https://srv.theseus-aegis.com/minotaur";
 pub const API_PATH: &str = "/apollo/v1/client";
 const LOG_PATH: &str = "./logs/tac_apollo_client.log";
 const EXT_RET_BYTES: usize = (20480 - 8) / 8; // Size used by Arma 3 as of 2022-04-18
+const LOG_RESPONSE_BYTES: usize = 200; // Logged of each response (ASCII by then, so a char boundary)
 
 /// A response too long for one return, handed out in parts by `get`.
 struct Queue {
@@ -66,7 +67,12 @@ fn request(api: String) -> String {
             // Replace non-ASCII characters with a warning
             response = response.replace(|c: char| !c.is_ascii(), "[INVALID-CHAR]");
 
-            info!("Response ({} bytes): {}", response.len(), response);
+            // Only the start (a loadout's position and primary weapon), not all of it
+            if response.len() > LOG_RESPONSE_BYTES {
+                info!("Response ({} bytes): {}...", response.len(), &response[..LOG_RESPONSE_BYTES]);
+            } else {
+                info!("Response ({} bytes): {}", response.len(), response);
+            }
             if response.len() <= EXT_RET_BYTES {
                 info!("Direct response");
                 response
