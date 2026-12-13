@@ -38,6 +38,8 @@ jobs:
       run: ls -l tac_apollo_client_x64.so tac_apollo_client_x64.dll tac_apollo_server_x64.so tac_apollo_server_x64.dll
     - name: Setup HEMTT
       uses: arma-actions/hemtt@v1
+      env:
+        GITHUB_TOKEN: ${{ github.token }} # Finding HEMTT's release unauthenticated hits the runners' shared rate limit
     - name: Run HEMTT release
       run: chmod +x hemtt/hemtt && hemtt/hemtt release
     - name: Check the zip has the extensions
