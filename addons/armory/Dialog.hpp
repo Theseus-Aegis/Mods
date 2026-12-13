@@ -20,11 +20,12 @@
 #define GRID_W(cols) W_PART(PAD_PX(40 * (cols)))
 #define GRID_H(rows) H_PART(PAD_PX(20 * (rows)))
 
-// Buttons: 6 columns by 3 rows, in two columns a column in from the screen's edges and a column apart
-#define BTN_W GRID_W(6)
+// Buttons: 6.25 columns by 3 rows, in two columns a column in from the screen's edges and half a
+// column apart (the longest labels, e.g. ATTACHMENTS, fit with room to spare)
+#define BTN_W GRID_W(6.25)
 #define BTN_H GRID_H(3)
 #define BTN_X_C1 GRID_X(1)
-#define BTN_X_C2 GRID_X(8)
+#define BTN_X_C2 GRID_X(7.75)
 // Main menu rows 1 to 6, every 4 rows from row 5
 #define BTN_Y_R(num) GRID_Y((1 + 4 * (num)))
 // Bottom row (Exit/Back, Take/Stash/Camera) and the one above it (Stash All, left of the amount)
@@ -281,9 +282,11 @@ class GVAR(Display) {
         class Title: GVAR(RscText) {
             idc = TITLE;
             sizeEx = QUOTE(TITLE_TEXT_SIZE);
-            x = QUOTE(GRID_X(1));
+            // A quarter column left of the buttons, as the text starts that far in from its control
+            // (the buttons' labels as far in from their frames): its letters line up with the frames
+            x = QUOTE(GRID_X(0.75));
             y = QUOTE(GRID_Y(1));
-            w = QUOTE(GRID_W(13));
+            w = QUOTE(GRID_W(13.25));
             h = QUOTE(GRID_H(3));
         };
 
