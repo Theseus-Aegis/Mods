@@ -70,7 +70,11 @@ private _text = switch (_result) do {
     case "gone": {format [localize LSTRING(BodybagGone), _name]};
     case "error": {
         _bodybag setVariable [QEGVAR(bodybag,busy), false, true];
-        localize ([LSTRING(BodybagFailed), LSTRING(BodybagRespawn)] select ((_parsed param [1, ""]) == "respawn"))
+        switch (_parsed param [1, ""]) do {
+            case "respawn": {localize LSTRING(BodybagRespawn)};
+            case "armory": {localize LSTRING(BodybagNoArmory)};
+            default {localize LSTRING(BodybagFailed)};
+        }
     };
 };
 

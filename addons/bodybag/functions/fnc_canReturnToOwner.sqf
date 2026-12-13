@@ -21,4 +21,5 @@ params ["_bodybag"];
 (_bodybag getVariable [QGVAR(ownerUID), ""]) != ""
 && {!(_bodybag getVariable [QGVAR(busy), false])}
 && {missionNamespace getVariable ["tac_apollo_enabledPlayers", false]}
+&& {missionNamespace getVariable ["tac_apollo_armory", true]}
 && {[_bodybag] call FUNC(isAtBase)}

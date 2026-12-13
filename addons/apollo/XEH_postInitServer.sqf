@@ -16,7 +16,11 @@ publicVariable QGVAR(liveApi);
 // Reset server if map/mission changed from last saved
 private _resetError = false;
 if (GVAR(allowServerReset)) then {
-    private _reset = ["resetServer", GVAR(enabledPlayers), GVAR(enabledVehicles), serverName, worldName, missionName] call FUNC(callServerExt);
+    // "none" or "done", followed by " noarmory" when this server has no Armory (another modpack)
+    (["resetServer", GVAR(enabledPlayers), GVAR(enabledVehicles), serverName, worldName, missionName] call FUNC(callServerExt)) splitString " " params [["_reset", "error"], ["_armory", ""]];
+    // Armory pad and bodybag Return to owner only where Chronos has an Armory for this server
+    GVAR(armory) = _armory != "noarmory";
+    publicVariable QGVAR(armory);
     if (_reset == "error") exitWith {_resetError = true; };
     if (_reset == "none") exitWith { INFO_3("Server reset not performed (server: %1, map: %2, mission: %3)",serverName,worldName,missionName); };
     INFO_3("Server reset successfully (server: %1, map: %2, mission: %3)",serverName,worldName,missionName);
