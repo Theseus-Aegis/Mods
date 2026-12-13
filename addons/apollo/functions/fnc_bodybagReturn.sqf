@@ -4,7 +4,7 @@
  * Sends a bodybag at base to the website, where its owner chooses what goes back into their locker
  * ("Return to owner"). What's in the bag is capped by what went into it (QEGVAR(bodybag,contents)); the
  * website caps it by the loadout at death. Deletes the bag once sent and tells the returner (and the
- * owner, if on the server) what can be claimed.
+ * owner, if on the server) that it was sent (ACE text display).
  *
  * Arguments:
  * 0: Bodybag <OBJECT>
@@ -57,15 +57,12 @@ private _contents = [];
 
 private _reply = ["bodybagReturn", _ownerUID, _deathKey, _contents] call FUNC(callServerExt);
 private _parsed = parseSimpleArray ([_reply, "[]"] select (_reply == "error"));
-_parsed params [["_result", "error"], ["_name", _ownerName], ["_returnable", 0], ["_lost", []]];
+_parsed params [["_result", "error"], ["_name", _ownerName]]; // what can be claimed: shown on the website
 TRACE_2("Bodybag Return",_ownerUID,_reply);
 
 private _owner = (allPlayers select {getPlayerUID _x == _ownerUID}) param [0, objNull];
 private _text = switch (_result) do {
-    case "ok": {
-        private _lostText = (_lost apply {format ["%1x %2 (%3)", _x select 1, _x select 0, _x select 2]}) joinString ", ";
-        format [localize LSTRING(BodybagSent), _name, _returnable, [_lostText, "-"] select (_lostText == "")]
-    };
+    case "ok": {format [localize LSTRING(BodybagSent), _name]};
     case "already": {format [localize LSTRING(BodybagAlready), _name]};
     case "gone": {format [localize LSTRING(BodybagGone), _name]};
     case "error": {
@@ -74,10 +71,11 @@ private _text = switch (_result) do {
     };
 };
 
+private _targets = [_returner];
 if (_result != "error") then {
     deleteVehicle _bodybag;
-    if (!isNull _owner && {_owner != _returner}) then {
-        _text remoteExecCall ["hint", _owner];
+    if (!isNull _owner) then {
+        _targets pushBackUnique _owner;
     };
 };
-_text remoteExecCall ["hint", _returner];
+[QACEGVAR(common,displayTextStructured), [_text, 4], _targets] call CBA_fnc_targetEvent;
