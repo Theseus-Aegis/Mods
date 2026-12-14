@@ -23,7 +23,7 @@
             <English>The owner's death isn't in Chronos yet (it's added when they respawn), try again later.</English>
         </Key>
         <Key ID="STR_TAC_Apollo_BodybagSent">
-            <English>Bodybag sent to %1: %2 items to claim on the website (Logistics, Inventory). Not returnable (destroyed): %3</English>
+            <English>Bodybag sent to %1</English>
         </Key>
         <Key ID="STR_TAC_Apollo_EnabledDesc">
             <English>Enables overall persistence.</English>
