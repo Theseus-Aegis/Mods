@@ -99,8 +99,8 @@ fn reset_server(players: String, vehicles: String, server: String, map: String, 
     minotaur().map_or_else(refused, |h| h.reset_server(players, vehicles, server, map, mission))
 }
 
-fn server_info(server: String, map: String, mission: String, resets: String) -> String {
-    minotaur().map_or_else(refused, |h| h.server_info(server, map, mission, resets))
+fn server_info(server: String, map: String, mission: String, resets: String, players: String, vehicles: String) -> String {
+    minotaur().map_or_else(refused, |h| h.server_info(server, map, mission, resets, players, vehicles))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -191,7 +191,7 @@ mod tests {
             let args = ["\"true\"", "\"true\"", "\"Server\"", "\"VR\"", "\"test\""];
             let (reply, _) = extension.call("resetServer", Some(args.iter().map(|a| a.to_string()).collect()));
             assert_eq!(reply, "error");
-            let args = ["\"Server\"", "\"VR\"", "\"test\"", "\"false\""];
+            let args = ["\"Server\"", "\"VR\"", "\"test\"", "\"false\"", "\"true\"", "\"true\""];
             let (reply, _) = extension.call("serverInfo", Some(args.iter().map(|a| a.to_string()).collect()));
             assert_eq!(reply, "error");
         }
