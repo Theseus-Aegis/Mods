@@ -69,4 +69,4 @@ private _left = [];
 
 INFO_3("Stash all for %1: %2 left in the box %3",getPlayerUID _player,count _left,_left);
 [QGVAR(lockerActionDone), [_player], _player] call CBA_fnc_targetEvent;
-[QGVAR(lockerStashAllDone), [_player, _left], _player] call CBA_fnc_targetEvent;
+[QGVAR(lockerNotStashed), [_player, _left], _player] call CBA_fnc_targetEvent;

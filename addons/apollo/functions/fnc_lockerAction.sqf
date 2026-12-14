@@ -39,11 +39,20 @@ if (_type == "put" && {_isMagazine}) then {
     _partial = (_rounds select [0, _count]) select {_x < _full};
 };
 
+// Refused (e.g. an unavailable item): a stash tells the Armory, which shows it's still in the box (Stash All tells once)
+private _refused = {
+    if (_type == "put" && {_notify}) then {
+        [QGVAR(lockerActionDone), [_player], _player] call CBA_fnc_targetEvent;
+        [QGVAR(lockerNotStashed), [_player, [_itemClassBox]], _player] call CBA_fnc_targetEvent;
+    };
+    false
+};
+
 private _serverReply = ["lockerAction", _type, _playerID, _itemClass, _itemClassBox, _quantity, _keepMagazines, _partial] call FUNC(callServerExt);
-if (_serverReply != "ready") exitWith {false};
+if (_serverReply != "ready") exitWith {call _refused};
 
 private _entries = [_playerID] call FUNC(lockerQueue);
-if (isNil "_entries") exitWith {false};
+if (isNil "_entries") exitWith {call _refused};
 
 if (_type == "put") then {
     // Remove what was stashed: of magazines the full ones, then each partly used one by its rounds

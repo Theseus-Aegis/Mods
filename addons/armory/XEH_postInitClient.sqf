@@ -39,8 +39,8 @@ if (!hasInterface) exitWith {};
     }, _player, 1] call CBA_fnc_waitUntilAndExecute;
 }] call CBA_fnc_addEventHandler;
 
-// Stash All done: what the locker didn't take is still in the box
-[QEGVAR(apollo,lockerStashAllDone), {
+// A stash or Stash All done: what the locker didn't take is still in the box
+[QEGVAR(apollo,lockerNotStashed), {
     params ["_player", "_left"];
     if (_left isEqualTo []) exitWith {}; // the list shows it
     private _names = _left apply {

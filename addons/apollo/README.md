@@ -20,7 +20,7 @@ A player's death is registered when they're killed (`fnc_handleKilled`, `playerD
 
 The Armory's stash and take go through `fnc_lockerAction` (and kits through `fnc_lockerTakeKit`). Minotaur replies with data only: nothing for a stash (the box is changed here once it accepted), `[class, count, rounds]` entries for what to add to the box when taking (`fnc_lockerQueue`). `fnc_boxCargo` adds or removes by the item's type.
 
-**Stash All** (the Armory's Stash screen): one server event; `fnc_lockerStashAll` empties backpacks, vests and uniforms into the box, then stashes each class with `fnc_lockerAction` (weapons first, then what they leave behind with the rest), as a single stash works it out (`tac_armory_fnc_getStashVariant`). What the locker refuses stays in the box; `lockerStashAllDone` tells the player.
+**Stash All** (the Armory's Stash screen): one server event; `fnc_lockerStashAll` empties backpacks, vests and uniforms into the box, then stashes each class with `fnc_lockerAction` (weapons first, then what they leave behind with the rest), as a single stash works it out (`tac_armory_fnc_getStashVariant`). What the locker refuses stays in the box; `lockerNotStashed` tells the player, as for a single stash.
 
 The mod, apollo-server and Minotaur must be updated together: the save format, the data replies and `removeVehicle` are new (apollo-server stays 1.0.0 until the end of development).
 
