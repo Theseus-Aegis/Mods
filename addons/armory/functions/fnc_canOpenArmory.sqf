@@ -1,7 +1,7 @@
 #include "..\script_component.hpp"
 /*
  * Author: Jonpas
- * Checks if armory can be opened (is not in use by someone else).
+ * Checks if armory can be opened (this server has an Armory, and it is not in use by someone else).
  *
  * Arguments:
  * 0: Object <OBJECT>
@@ -17,4 +17,5 @@
 
 params ["_object"];
 
-isNil {_object getVariable QGVAR(inUse)}
+missionNamespace getVariable [QEGVAR(apollo,armory), true]
+&& {isNil {_object getVariable QGVAR(inUse)}}
