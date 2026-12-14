@@ -82,13 +82,14 @@ if (_safed isEqualType createHashMap) then {
 // disposable launcher) and the item each is, as when stashing: Minotaur counts them as that item
 // (kits, the Inventory page). Looked up once per class.
 if (isNil QGVAR(baseItems)) then { GVAR(baseItems) = createHashMap; };
+private _classes = (flatten getUnitLoadout _unit) select {_x isEqualType "" && {_x != ""}};
 private _baseItems = [];
 {
     private _base = GVAR(baseItems) getOrDefaultCall [_x, {[_x] call EFUNC(armory,getBaseVariant)}, true];
     if (_base != _x) then {
         _baseItems pushBack [_x, _base];
     };
-} forEach (((flatten getUnitLoadout _unit) select {_x isEqualType "" && {_x != ""}}) arrayIntersect []);
+} forEach (_classes arrayIntersect _classes);
 
 [
     ["insignia", [_unit] call BIS_fnc_getUnitInsignia],
