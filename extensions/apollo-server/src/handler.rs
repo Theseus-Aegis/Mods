@@ -92,9 +92,13 @@ impl<B: Backend> Handler<B> {
     }
 
     /// "armory", "noarmory" or "error" (Apollo's serverInfo, at every mission start): records what
-    /// the server runs and whether its mission allows resets, even when it doesn't reset.
-    pub fn server_info(&self, server: String, map: String, mission: String, resets: String) -> String {
-        let body = json!({"server": server, "map": map, "mission": mission, "resets": resets});
+    /// the server runs, whether its mission allows resets and whether it saves players and
+    /// vehicles, even when it doesn't reset.
+    pub fn server_info(
+        &self, server: String, map: String, mission: String, resets: String, players: String, vehicles: String,
+    ) -> String {
+        let body = json!({"server": server, "map": map, "mission": mission, "resets": resets, "players": players,
+                          "vehicles": vehicles});
         self.backend.post("/info", &body).unwrap_or_else(|e| {
             error!("serverInfo: {e}");
             ERROR.into()
@@ -378,11 +382,13 @@ mod tests {
     #[test]
     fn server_info() {
         let (h, fake) = handler(Fake::default().reply("/info", Ok("noarmory")));
-        assert_eq!(h.server_info(s("Theseus | SOG"), s("Cam_Lao_Nam"), s("op"), s("false")), "noarmory");
+        assert_eq!(h.server_info(s("Theseus | SOG"), s("Cam_Lao_Nam"), s("op"), s("false"), s("true"), s("false")), "noarmory");
         assert_eq!(fake.calls.lock().unwrap()[0].0, "POST /info");
         assert_eq!(fake.calls.lock().unwrap()[0].1["resets"], "false");
+        assert_eq!(fake.calls.lock().unwrap()[0].1["players"], "true");
+        assert_eq!(fake.calls.lock().unwrap()[0].1["vehicles"], "false");
         let (h, _) = handler(Fake::default().reply("/info", Err("401: error")));
-        assert_eq!(h.server_info(s("x"), s("VR"), s("test"), s("true")), "error");
+        assert_eq!(h.server_info(s("x"), s("VR"), s("test"), s("true"), s("true"), s("true")), "error");
     }
 
     #[test]
