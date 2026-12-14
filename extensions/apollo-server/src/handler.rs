@@ -91,6 +91,16 @@ impl<B: Backend> Handler<B> {
         })
     }
 
+    /// "armory", "noarmory" or "error" (Apollo's serverInfo, at every mission start): records what
+    /// the server runs and whether its mission allows resets, even when it doesn't reset.
+    pub fn server_info(&self, server: String, map: String, mission: String, resets: String) -> String {
+        let body = json!({"server": server, "map": map, "mission": mission, "resets": resets});
+        self.backend.post("/info", &body).unwrap_or_else(|e| {
+            error!("serverInfo: {e}");
+            ERROR.into()
+        })
+    }
+
     /// Apollo's storeInfantry: "success" for a validation, "completed" when saved, or
     /// "rejected"/"terminated" while the player's load isn't confirmed (the game kicks a
     /// player on "terminated").
@@ -363,6 +373,16 @@ mod tests {
         assert_eq!(h.retrieve_locker_queue(s("765")), "error");
         let (h, _) = handler(Fake::default().reply("/locker/765", Err("409: error")));
         assert_eq!(h.locker_action(s("put"), s("765"), s("x"), s("x"), s("1"), s("false"), s("[12]")), "error");
+    }
+
+    #[test]
+    fn server_info() {
+        let (h, fake) = handler(Fake::default().reply("/info", Ok("noarmory")));
+        assert_eq!(h.server_info(s("Theseus | SOG"), s("Cam_Lao_Nam"), s("op"), s("false")), "noarmory");
+        assert_eq!(fake.calls.lock().unwrap()[0].0, "POST /info");
+        assert_eq!(fake.calls.lock().unwrap()[0].1["resets"], "false");
+        let (h, _) = handler(Fake::default().reply("/info", Err("401: error")));
+        assert_eq!(h.server_info(s("x"), s("VR"), s("test"), s("true")), "error");
     }
 
     #[test]

@@ -57,6 +57,7 @@ pub fn init() -> Extension {
         .command("version", version)
         .command("getApi", get_api)
         .command("resetServer", reset_server)
+        .command("serverInfo", server_info)
         .command("storeInfantry", store_infantry)
         .command("infantryLoaded", infantry_loaded)
         .command("playerDied", player_died)
@@ -96,6 +97,10 @@ fn get_api() -> &'static str {
 
 fn reset_server(players: String, vehicles: String, server: String, map: String, mission: String) -> String {
     minotaur().map_or_else(refused, |h| h.reset_server(players, vehicles, server, map, mission))
+}
+
+fn server_info(server: String, map: String, mission: String, resets: String) -> String {
+    minotaur().map_or_else(refused, |h| h.server_info(server, map, mission, resets))
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -185,6 +190,9 @@ mod tests {
         if !token_set {
             let args = ["\"true\"", "\"true\"", "\"Server\"", "\"VR\"", "\"test\""];
             let (reply, _) = extension.call("resetServer", Some(args.iter().map(|a| a.to_string()).collect()));
+            assert_eq!(reply, "error");
+            let args = ["\"Server\"", "\"VR\"", "\"test\"", "\"false\""];
+            let (reply, _) = extension.call("serverInfo", Some(args.iter().map(|a| a.to_string()).collect()));
             assert_eq!(reply, "error");
         }
     }
