@@ -12,8 +12,6 @@
     "76561198021011658", /* Zakharov */  \
     "76561198324654204", /* gilleedoo */ \
     "76561198025984510", /* Flyzoor */   \
-    "76561197985332763", /* rg */        \
-    "76561198019325332", /* Alan */      \
     "76561198083752170"  /* Dave */
 
 // Admins with Debug Console access, used in description.ext of missions (resolved locally on each client)
