@@ -3,7 +3,7 @@
 #define AUTOAAR_TYPES [0, 1, 2, 3, 4]
 #define AUTOAAR_PLAYER_COUNT 5
 
-// Staff with ACRE2 God Mode access
+// Arma 3 server admins
 #define ADMINS \
     "76561198048995566", /* Jonpas */    \
     "76561198085500182", /* Mike */      \
@@ -16,7 +16,7 @@
     "76561198019325332", /* Alan */      \
     "76561198083752170"  /* Dave */
 
-// Staff with Debug Console access, for missions' description.ext (resolved locally on each client)
+// Admins with Debug Console access, used in description.ext of missions (resolved locally on each client)
 #define DEBUG_ADMINS \
     "76561198048995566", /* Jonpas */ \
     "76561198085500182", /* Mike */ \
